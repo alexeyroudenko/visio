@@ -244,6 +244,12 @@ export function useOfflineRender(engineRef: RefObject<Engine | null>) {
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
       const waitSec = Number(((performance.now() - startedAt) / 1000).toFixed(1));
+      if (error instanceof Error && error.name === "AbortError") {
+        // Dismissed the share sheet — a choice, not a failure (matches the video path).
+        appLog("warn", "render", "cancelled");
+        track("render_cancelled", { wait_sec: waitSec, format: "png" });
+        return;
+      }
       appLog("error", "render", message);
       track("render_failed", { reason: scrub(message), wait_sec: waitSec, format: "png" });
     } finally {
